@@ -1,35 +1,30 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+import { Cart } from './pages/Cart/index.jsx';
+// import { DetailPage } from './pages/DetailPage/index.tsx';
+import { Home } from './pages/Home/index.jsx';
+// import { LogIn } from './pages/LogIn/index.tsx'
+// import { Burgermenu } from './components/Burgermenu'
+// import { ChatWindow } from './components/Chat/index.tsx'
+import { Routes, Route } from 'react-router-dom'; 
+// import { Products } from './pages/Products/index.tsx';
 
-  return (
-    <>
-      <div>
-        <a href="https://vitejs.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+const App = () => {
+  // if ((localStorage.getItem('token') === null || localStorage.getItem('token') === undefined) && window.location.pathname !== '/login') {
+  //   return (
+  //     window.location.href = '/login'
+  //   );
+  // }
+
+  return (         
+    <Routes>login
+    <Route path='/' element={<Home />} />
+    {/* <Route path='/detail' element={<DetailPage />} /> */}
+    {/* <Route path='/login' element={<LogIn/>} /> */}
+    <Route path='/cart' element={<Cart/>} />
+    {/* <Route path='/products' element={<Products/>} /> */}
+    {/* <Route path='/chats' element={<ChatWindow/>} /> */}
+  </Routes>
+);
 }
 
-export default App
+export default App;

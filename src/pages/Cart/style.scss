@@ -1,0 +1,124 @@
+.home-container {
+  padding: 0 2rem;
+
+  .head {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .heading {
+    font-size: 2rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 20px;
+  }
+
+  .products {
+    font-size: 5rem;
+    margin: 0 32px;
+  }
+
+  .products__item {
+    display: flex;
+    flex-direction: row-reverse;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-gap: 2rem;
+    position: relative;
+    z-index: 2;
+    // width: 70%;
+    align-self: center;
+    // place-items: center;
+    // margin: 0 auto;
+    padding: 30px;
+    // background-color: #7a6060;
+    // margin-top: 100px;
+    color: #ffffff;
+
+    .buylist {
+      width: 40%;
+      position: sticky;
+    }
+
+    .cartlist {
+      min-width: 70%;
+      max-width: 1000px;
+    }
+
+    img {
+      width: 30%;
+      aspect-ratio: 4/3;
+      object-fit: contain;
+    }
+
+    .y {
+      display: flex;
+      flex-direction: row;
+      background-color: #6c72cb;    
+      border: #ffffff;
+      border-style: dotted;
+      position: sticky;
+    top: 95px;
+    
+      
+    }
+
+    .x {
+      display: flex;
+      flex-direction: row;
+      gap: 50px;
+    }
+
+    .infobox {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: row;
+      gap: 1rem;
+    }
+
+    .infoboxy {
+        display: flex;
+        flex-direction: column;
+        align-items: baseline;
+        gap: 4rem;
+        margin-left: 30px;
+    margin-top: 26px;
+    margin-bottom: 26px;
+    }
+    &-name {
+      font-size: 1.5rem;
+      font-weight: bold;
+      text-align: center;
+    }
+    &-description {
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    &-price {
+      padding-left: 90%;
+      font-size: 1.2rem;
+      font-weight: bold;
+      text-align: center;
+      color: green;
+    }
+    &-addToCart {
+      width: 100%;
+      padding: 14px;
+      background-color: #000000;
+      color: white;
+      border: none;
+      cursor: pointer;
+      &:hover {
+        background-color: rgb(69, 69, 69);
+        color: #ffffff;
+      }
+    }
+  }
+}
