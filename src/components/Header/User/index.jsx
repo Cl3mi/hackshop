@@ -1,12 +1,106 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { useAuth } from './AuthContext.jsx';
 import './style.scss'
 
-export function User() {
-    return (
-        <li><a className='user' href=''>
-            <svg viewBox="0 0 20 20" fill="#fff">
-                <path d="M12.075,10.812c1.358-0.853,2.242-2.507,2.242-4.037c0-2.181-1.795-4.618-4.198-4.618S5.921,4.594,5.921,6.775c0,1.53,0.884,3.185,2.242,4.037c-3.222,0.865-5.6,3.807-5.6,7.298c0,0.23,0.189,0.42,0.42,0.42h14.273c0.23,0,0.42-0.189,0.42-0.42C17.676,14.619,15.297,11.677,12.075,10.812 M6.761,6.775c0-2.162,1.773-3.778,3.358-3.778s3.359,1.616,3.359,3.778c0,2.162-1.774,3.778-3.359,3.778S6.761,8.937,6.761,6.775 M3.415,17.69c0.218-3.51,3.142-6.297,6.704-6.297c3.562,0,6.486,2.787,6.705,6.297H3.415z"></path>
-            </svg>
-        </a>
-        </li>
-    )
-}
+const Login = () => {
+  const { user, login } = useAuth(); // Get the user and login function from the context
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
+
+  const loginRef = useRef(null);
+
+  const handleToggle = () => {
+    setIsOpen(!isOpen);
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (loginRef.current && !loginRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    try {
+      const response = await fetch('http://localhost:3000/api/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        console.log('Login successful:', data);
+        login({ username: data.user.username, group: data.user.groups });
+      } else {
+        alert(`Error: ${data.error}`);
+      }
+    } catch (error) {
+      console.error('Error:', error);
+    }
+  };
+
+  // Don't show login form if user is already logged in
+  if (user) {
+    return <div className='login_logged-in'><p>Welcome, {user.username}!</p><button className='login_logout'>Log Out</button></div>;
+  }
+
+  return (
+    <div className="login-container">
+      <svg
+        className="user-icon"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        onClick={handleToggle}
+      >
+        <circle cx="12" cy="8" r="4" stroke="black" strokeWidth="2" />
+        <path d="M4 20C4 16.6863 6.68629 14 10 14H14C17.3137 14 20 16.6863 20 20" stroke="black" strokeWidth="2" />
+      </svg>
+
+      {isOpen && (
+        <div className="login-form" ref={loginRef}>
+          <form onSubmit={handleLogin}>
+            <div className="form-group">
+              <label htmlFor="username">Username:</label>
+              <input
+                type="text"
+                id="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="password">Password:</label>
+              <input
+                type="password"
+                id="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+            <button type="submit">Login</button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Login;
+

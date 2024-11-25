@@ -1,0 +1,64 @@
+.button__remove {
+    width: 100px;
+    height:40px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    background: #e63333;
+    border: none;
+    border-radius: 5px;
+    box-shadow: 1px 1px 3px rgba(0,0,0,0.15);
+  }
+  
+  .button__remove, 
+  .button__remove_text, 
+  .button__remove_icon {
+    transition: 200ms;
+  }
+  
+  .button__remove_text {
+    transform: translateX(8px);
+    color: white;
+    font-weight: 500;
+  }
+  
+  .button__remove_icon {
+    position: absolute;
+    border-left: 1px solid #d15757;
+    transform: translateX(70px);
+    height: 40px;
+    width: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: width 200ms, transform 200ms; // Transition for width and transform
+  }
+  
+  .button__remove svg {
+    width: 20px;
+    transition: transform 200ms; // Transition for transform
+  }
+  
+  .button__remove:hover {
+    background: #ff3636;
+  }
+  
+  .button__remove:hover .button__remove_text {
+    color: transparent;
+  }
+  
+  .button__remove:hover .button__remove_icon {
+    width: 100px;
+    border-left: none;
+    transform: translateX(0);
+    transform: scale(0.7);
+  }
+  
+  .button__remove:focus {
+    outline: none;
+  }
+  
+  .button__remove:active .button__remove_icon svg {
+    transform: scale(0.3);
+  }
+  

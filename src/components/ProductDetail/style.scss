@@ -4,29 +4,119 @@
     left: 50%;
     transform: translate(-50%, -50%);
     z-index: 10000;
-    max-width: 1100px;
+    max-width: 1200px;
     min-width: 60%;
-    height: 600px;
+    height: 800px;
     background-color: var(--contrast-color);
     display: flex;
     flex-direction: column;
     padding: 50px;
+    box-shadow: var(--shadow);
 
+    &__close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        cursor: pointer;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: none; 
+        border: none; 
+        padding: 0;
+        
+        &:focus {
+            outline: none;
+        }
+        
+        .close {
+            position: absolute;
+            background-color: var(--primary-color);
+            width: 35px;
+            height: 5px;
+        }
+    
+        #close1 {
+            transform: rotate(45deg);
+        }
+    
+        #close2 {
+            transform: rotate(-45deg);
+        }
+    }
+    
     &__container {
         display: flex;
         gap: 70px;
-
-        &__close {
-            cursor: pointer;
-            font-size: 1.5rem;
-            color: var(--primary-color);
-        }
+        padding:40px 0;
+        margin:20px 0;
+        border-top:solid 1px #858585;
+        border-bottom:solid 1px #858585;
     }
     &__info {
         display: flex;
         flex-direction: column;
-       span {
-        margin-top:20px;
-       }
+        &_title {
+        }
+        &_description {
+            margin: 20px 0;
+            height:50%;
+        }
+        &_price {
+            display: flex;
+            justify-content: flex-end;
+            font-size: 1.4rem;
+            font-weight: 500;
+            color:rgb(0, 211, 70);
+            margin-bottom: 20px;
+        }
+    }
+    &__image {
+        width:350px;
+        aspect-ratio: 1/1;
+        img {
+            transform: scale(1);
+            height:100%;
+            width: 100%;
+            object-fit: cover;
+            &:hover {
+                transform: scale(1.05);
+                transition: 0.5s ease;
+              }
+        }
+    }
+    &_options {
+        display: flex;
+        justify-content: flex-end;
+        gap:25px;
+    }
+    &__reviews {
+        width:100%;
+        height:100%;
+        overflow-x:scroll;
+        display: flex;
+        flex-direction: column;
+        gap:20px;
+        
+        .star{
+            color: white;
+        } 
+        .filled {
+            color: #ffd700 !important;   
+        }
+    }
+    &__review {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding:5px 0 20px 0;
+        border-bottom:solid 1px #444444;
+        &_user {
+            font-size: 0.8rem;
+            font-weight: 600;
+
+        }
     }
 }

@@ -4,8 +4,9 @@ import { Link } from "react-router-dom";
 import './style.scss';
 import { ChangeTheme } from "../ChangeTheme";
 import { Search } from "../Search";
-import { User } from "../User";
 import { Cart } from "../Cart";
+import User from "../User";
+import { useAuth } from "../User/AuthContext"; // Import useAuth to access user state
 
 export const headerLinks = [
     { title: 'projects', link: '' },
@@ -29,9 +30,9 @@ export const categories = [
 ];
 
 export function Header() {
-    // Make header visible by default
     const [prevScrollPos, setPrevScrollPos] = useState(0);
     const [visible, setVisible] = useState(true);
+    const { user } = useAuth();
     let count = 3;
 
     useEffect(() => {
@@ -48,7 +49,6 @@ export function Header() {
 
     return (
         <>
-            {/* Upper half: left side: gender selection, middle: logo, right side: profile, cart */}
             <div className="header" style={{ transform: visible ? 'translateY(0%)' : 'translateY(-100%)', transition: 'transform 0.5s ease' }}>
                 <ul className="header__items">
                     <a className="header__logo" href="/">
@@ -56,13 +56,13 @@ export function Header() {
                     </a>
                     <span>
                         <Search />
+                        {user && <span className="header__greeting">Hello,&nbsp;<b>{user.username}</b></span>}
                         <User />
                         <Link to="/cart">
                             <Cart count={count} />
                         </Link>
                     </span>
                 </ul>
-
             </div>
         </>
     );

@@ -8,6 +8,7 @@ import './style.scss'
 import huskys from "../../assets/huskys.jpg";
 import { ProductGrid } from '../../components/ProductGrid';
 import { ProductDetail } from '../../components/ProductDetail';
+import { Admin } from '../../components/Admin/index.jsx';
 // import { ImageSlider } from '../../components/ImageSlider';
 
 let userName = 'User';
@@ -57,6 +58,7 @@ export function Home() {
     return (
         <>
             <HeaderHandler />
+            <Admin />
         <ProductDetail />
             <ProductGrid />
 
