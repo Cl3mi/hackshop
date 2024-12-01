@@ -56,7 +56,6 @@ export function Header() {
                     </a>
                     <span>
                         <Search />
-                        {user && <span className="header__greeting">Hello,&nbsp;<b>{user.username}</b></span>}
                         <User />
                         <Link to="/cart">
                             <Cart count={count} />
