@@ -134,6 +134,22 @@ ALTER SEQUENCE public.users_user_id_seq OWNED BY public.users.user_id;
 
 
 --
+-- Name: vouchers; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.vouchers (
+    voucher_code character varying(20) NOT NULL,
+    voucher_type character varying(20),
+    amount numeric(10,2),
+    valid_from date,
+    valid_until date,
+    CONSTRAINT vouchers_voucher_type_check CHECK (((voucher_type)::text = ANY ((ARRAY['fixed'::character varying, 'percentage'::character varying])::text[])))
+);
+
+
+ALTER TABLE public.vouchers OWNER TO postgres;
+
+--
 -- Name: products product_id; Type: DEFAULT; Schema: public; Owner: postgres
 --
 
@@ -292,6 +308,19 @@ COPY public.users (user_id, username, password, groups) FROM stdin;
 
 
 --
+-- Data for Name: vouchers; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.vouchers (voucher_code, voucher_type, amount, valid_from, valid_until) FROM stdin;
+ALWAYS10	fixed	10.00	2024-11-01	2025-12-31
+15OFF	percentage	15.00	2024-11-10	2025-11-30
+TAKE5	fixed	5.00	2024-11-15	2024-12-15
+LATEST	percentage	20.00	2024-09-20	2024-10-31
+WINTER20	percentage	20.00	2024-11-20	2024-12-31
+\.
+
+
+--
 -- Name: products_product_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
@@ -345,6 +374,14 @@ ALTER TABLE ONLY public.users
 
 
 --
+-- Name: vouchers vouchers_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.vouchers
+    ADD CONSTRAINT vouchers_pkey PRIMARY KEY (voucher_code);
+
+
+--
 -- Name: reviews reviews_product_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -359,23 +396,8 @@ ALTER TABLE ONLY public.reviews
 ALTER TABLE ONLY public.reviews
     ADD CONSTRAINT reviews_username_fkey FOREIGN KEY (username) REFERENCES public.users(username);
 
--- Create table for vouchers
-CREATE TABLE vouchers (
-    voucher_code VARCHAR(20) PRIMARY KEY,  -- Voucher Code
-    voucher_type VARCHAR(20) CHECK (voucher_type IN ('fixed', 'percentage')),  -- Voucher Type
-    amount DECIMAL(10, 2),  -- Voucher Amount (Fixed Amount or Percentage)
-    valid_from DATE,  -- Valid From
-    valid_until DATE  -- Valid Until
-);
-
--- Insert sample voucher data
-INSERT INTO vouchers (voucher_code, voucher_type, amount, valid_from, valid_until) VALUES
-('ALWAYS10', 'fixed', 10.00, '2024-11-01', '2025-12-31'),
-('15OFF', 'percentage', 15.00, '2024-11-10', '2025-11-30'),
-('TAKE5', 'fixed', 5.00, '2024-11-15', '2024-12-15'),
-('LATEST', 'percentage', 20.00, '2024-09-20', '2024-10-31'),
-('WINTER20', 'percentage', 20.00, '2024-11-20', '2024-12-31');
 
 --
 -- PostgreSQL database dump complete
 --
+

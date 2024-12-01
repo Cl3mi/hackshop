@@ -17,8 +17,8 @@ const __dirname = path.dirname(__filename);
 const pool = new Pool({
   user: 'postgres',
   host: 'localhost',
-  database: 'mydatabase',
-  password: 'mysecretpassword',
+  database: 'hackshop',
+  password: 'postgres',
   port: 5432,
 });
 
