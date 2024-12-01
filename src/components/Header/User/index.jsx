@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from './AuthContext.jsx';
-import './style.scss'
+import './style.scss';
 
 const Login = () => {
-  const { user, login } = useAuth(); // Get the user and login function from the context
+  const { user, login, logout } = useAuth(); // Include logout here
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -53,7 +53,12 @@ const Login = () => {
 
   // Don't show login form if user is already logged in
   if (user) {
-    return <div className='login_logged-in'><p>Welcome, {user.username}!</p><button className='login_logout'>Log Out</button></div>;
+    return (
+      <div className="login_logged-in">
+        <p>Welcome, <b>{user.username}</b>!</p>
+        <button className="login_logout" onClick={logout}>Log Out</button>
+      </div>
+    );
   }
 
   return (
@@ -103,4 +108,3 @@ const Login = () => {
 };
 
 export default Login;
-

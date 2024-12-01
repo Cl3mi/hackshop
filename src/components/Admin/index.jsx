@@ -13,7 +13,10 @@ export function Admin() {
       setLoading(true); // Start loading whenever `user` changes
 
       if (!user || !user.username) {
-        setError('Please Log in to use all features.');
+        setError({
+          message: 'Please Log in to use all features.',
+          className: 'login__error-message',
+        });
         setLoading(false);
         return;
       }
@@ -35,7 +38,10 @@ export function Admin() {
         setUserGroup(data.group);
         setError(null);
       } catch (err) {
-        setError(err.message);
+        setError({
+          message: err.message,
+          className: 'error-message', // Use the same CSS class
+        });
       } finally {
         setLoading(false);
       }
@@ -50,7 +56,14 @@ export function Admin() {
   console.log('Error:', error);
 
   if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
+
+  if (error) {
+    return (
+      <p className={error.className}>
+        {error.message}
+      </p>
+    );
+  }
 
   return (
     <div>

@@ -1,10 +1,11 @@
 .user {
-    width:30px;
-    height:80%;
-    display: flex;
-    // margin-left:15px;
-    fill:#000;
+  width: 30px;
+  height: 80%;
+  display: flex;
+  // margin-left:15px;
+  fill: #000;
 }
+
 // Variables (you can adjust these or add more as needed)
 $primary-color: #007bff;
 $hover-color: #0056b3;
@@ -17,9 +18,9 @@ $padding: 10px;
 .login-container {
   position: relative;
   display: inline-block;
-  color:black;
-  z-index:100;
-  
+  color: black;
+  z-index: 100;
+
   .error-message {
     color: red;
     margin-top: 10px;
@@ -27,19 +28,21 @@ $padding: 10px;
 
   .user-icon {
     cursor: pointer;
-    fill:white;
+    fill: white;
   }
 
   .login-form {
     position: absolute;
     top: 100%;
     right: 0%;
-    background-color: $background-color;
+    background-color: var(--contrast-color);
     border: 1px solid;
-    box-shadow: $box-shadow;
-    padding: $padding;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 10px;
     z-index: 1;
     width: 300px;
+    color: white;
+    border: none;
 
     // Form group styling
     .form-group {
@@ -48,12 +51,21 @@ $padding: 10px;
       label {
         display: block;
         margin-bottom: 5px;
+        text-decoration: underline solid var(--primary-color) 1px;
+        text-underline-offset: 4px;
       }
 
       input {
+        color: #fff;
         width: 100%;
         padding: 8px;
         box-sizing: border-box;
+        background: #3f3f3f;
+        border: none;
+
+        &:focus-visible {
+          outline: 1px solid var(--secondary-color);
+        }
       }
     }
 
@@ -61,32 +73,39 @@ $padding: 10px;
     button {
       padding: 10px;
       width: 100%;
-      background-color: $primary-color;
+      background-color: var(--primary-color);
       color: white;
       border: none;
       cursor: pointer;
 
       &:hover {
-        background-color: $hover-color;
+        filter: contrast(1.5);
       }
     }
   }
 }
 
 .login {
-&_logged-in {
-display: flex;
-align-items: center;
-justify-content: center;
-    gap:10px;
+  &_logged-in {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
   }
-&_logout{
+
+  &_logout {
     padding: 8px 14px;
     background-color: red;
-    color:white;
-    border:none;
-    cursor:pointer;
-    border-radius:5px;
-    font-weight:600;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    font-weight: 600;
+  }
+
+  &__error-message {
+    max-width: 1200px;
+    margin: 0 auto;
+    color: rgb(255, 43, 43);
   }
 }

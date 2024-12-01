@@ -13,7 +13,7 @@ export function Search() {
         <div className="search">
             <input
                 type="text"
-                placeholder="Only exists to be cool.."
+                placeholder="Does not work yet.."
                 style={{ width: isActive ? '200px' : '0', opacity: isActive ? '1' : '0' }} />
 
             <div className="search__btn">
