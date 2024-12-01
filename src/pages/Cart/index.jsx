@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from "react-router-dom";
 import Remove from "../../components/Buttons/Remove";
 import Quantity from "../../components/Buttons/Quantity";
 import { HeaderHandler } from "../../components/Header";
@@ -8,18 +9,24 @@ export function Cart() {
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [voucherCode, setVoucherCode] = useState('');
+  const [voucherError, setVoucherError] = useState('');
+  const [discount, setDiscount] = useState(0);
+  const [voucherApplied, setVoucherApplied] = useState(null); // To track applied voucher code and discount type
 
   // Fetch cart items from API on component mount
   useEffect(() => {
     const fetchCartItems = async () => {
+      const cartId = localStorage.getItem('cartId');
+
       try {
-        const response = await fetch('http://localhost:3000/api/cart');
+        const response = await fetch(`http://localhost:3000/api/cart/${cartId}`);
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
         const data = await response.json();
         if (data.success) {
-          setCartItems(data.cart); // Assuming data.cart contains the cart items
+          setCartItems(data.cartItems); // Make sure this aligns with your backend response
         } else {
           throw new Error('Failed to load cart items from API');
         }
@@ -34,6 +41,7 @@ export function Cart() {
     fetchCartItems();
   }, []);
 
+
   const calculateTotalPrice = () => {
     return cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
   };
@@ -42,8 +50,37 @@ export function Cart() {
     if (itemCount === 0 || totalPrice == null || totalPrice === 0) {
       return 0;
     }
-  
     return totalPrice < 90 ? 10 : 0;
+  };
+
+  const handleVoucherSubmit = async () => {
+    try {
+      const response = await fetch('http://localhost:3000/api/cart/validate-voucher', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ voucherCode }),
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setDiscount(data.discount);
+        setVoucherApplied({
+          code: voucherCode,
+          type: data.discountType,
+          value: data.discount,
+        });
+        setVoucherError('');
+      } else {
+        setVoucherError('Invalid voucher code.');
+        setVoucherApplied(null);
+        setDiscount(0);
+      }
+    } catch (error) {
+      console.error('Error validating voucher:', error);
+      setVoucherError('Error validating voucher. Please try again.');
+    }
   };
 
   const handleQuantityChange = (index, newQuantity) => {
@@ -57,52 +94,62 @@ export function Cart() {
     fetch('http://localhost:3000/api/cart/update', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        productId: updatedItems[index].product_id,
-        quantity: newQuantity
+        cartItemId: updatedItems[index].cart_item_id,  // Use the correct cartItemId
+        quantity: newQuantity,
+      }),
+    })
+      .then(response => response.json())
+      .then(data => {
+        if (!data.success) {
+          console.error('Failed to update quantity');
+        }
       })
-    })
-    .then(response => response.json())
-    .then(data => {
-      if (!data.success) {
-        console.error('Failed to update quantity');
-      }
-    })
-    .catch(error => {
-      console.error('Error updating quantity:', error);
-    });
+      .catch(error => {
+        console.error('Error updating quantity:', error);
+      });
   };
+
 
   const handleRemove = (index) => {
     if (index < 0 || index >= cartItems.length) return;
 
-    const productId = cartItems[index].product_id;
+    const cartItemId = cartItems[index].cart_item_id; // Use cart_item_id
 
     fetch('http://localhost:3000/api/cart/remove', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ productId })
+      body: JSON.stringify({ cartItemId }),
     })
-    .then(response => response.json())
-    .then(data => {
-      if (data.success) {
-        setCartItems(prevItems => prevItems.filter((_, i) => i !== index));
-      } else {
-        console.error('Failed to remove item from cart');
-      }
-    })
-    .catch(error => {
-      console.error('Error removing item from cart:', error);
-    });
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          setCartItems(prevItems => prevItems.filter((_, i) => i !== index));
+        } else {
+          console.error('Failed to remove item from cart');
+        }
+      })
+      .catch(error => {
+        console.error('Error removing item from cart:', error);
+      });
   };
 
+
+
   const totalPrice = calculateTotalPrice();
-  const deliveryCost = calculateDeliveryCost(totalPrice);
+  const deliveryCost = calculateDeliveryCost(totalPrice, cartItems.length);
   const totalAmount = totalPrice + deliveryCost;
+
+  // Recalculate discounted total if a discount is applied
+  const discountedAmount = voucherApplied
+    ? (voucherApplied.type === 'percentage'
+      ? totalAmount * (1 - voucherApplied.value / 100)
+      : totalAmount - voucherApplied.value)
+    : totalAmount;
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div>{error}</div>;
@@ -148,23 +195,42 @@ export function Cart() {
             ))}
           </div>
           <div className="cart__summary">
-            <span>
-              <p>Bestellwert:</p>
-              <p>€{totalPrice.toFixed(2)}</p>
-            </span>
-            <span>
-              <p>Lieferung:</p>
-              <p>€{deliveryCost.toFixed(2)}</p>
-            </span>
-            <span className='cart__summary_total'>
-              <p>Gesamtsumme:</p>
-              <p>€{totalAmount.toFixed(2)}</p>
-            </span>
-              <div className='cart__summary_checkout'>
+            <p className="cart__summary_subtotal">Subtotal: €{totalAmount.toFixed(2)}</p>
+            <p className="cart__summary_delivery">
+              Delivery Cost: €{deliveryCost}
+            </p>
+            <div className="cart__summary_voucher">
+              <span className='cart__summary_voucher_apply'>
+                <input
+                  type="text"
+                  placeholder="Enter voucher"
+                  value={voucherCode}
+                  onChange={(e) => setVoucherCode(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      handleVoucherSubmit();
+                    }
+                  }}
+                />
+                <button onClick={handleVoucherSubmit}>Apply</button>
+              </span>
+              <span className='cart__summary_voucher_response'>
+                {voucherError && <p className="cart__summary_voucher_response-error">{voucherError}</p>}
+                {voucherApplied && (
+                  <p className="cart__summary_voucher_response-applied">
+                    Voucher Applied: {voucherApplied.code} ({voucherApplied.type === 'percentage' ? `${voucherApplied.value}% off` : `€${voucherApplied.value} off`})
+                  </p>
+                )}
+              </span>
+            </div>
+            <p className="cart__summary_total">
+              Total: €{discountedAmount.toFixed(2)}
+            </p>
+            <Link to="/checkout" state={{ voucherApplied }}>
               <button className='cart__summary_checkout'>
-              Proceed to checkout
+                Proceed to checkout
               </button>
-          </div>
+            </Link>
           </div>
         </div>
       </div>

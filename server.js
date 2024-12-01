@@ -24,45 +24,13 @@ const pool = new Pool({
 
 app.use(cors({
   origin: '*', // Allow your frontend domain
+  methods: ['GET', 'POST'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 app.use(express.json());
 
 // Serve static files from the "public" directory
 app.use(express.static(path.join(__dirname, 'public')));
-
-// Existing login route
-// app.post('/api/login', async (req, res) => {
-//   const { username, password } = req.body;
-
-//   if (!username || !password) {
-//     return res.status(400).json({ error: 'Username and password are required' });
-//   }
-
-//   try {
-//     const result = await pool.query(
-//       'SELECT * FROM Users WHERE username = $1 AND password = $2',
-//       [username, password]
-//     );
-
-//     if (result.rows.length === 0) {
-//       return res.status(401).json({ error: 'Invalid username or password' });
-//     }
-
-//     const user = result.rows[0];
-//     res.status(200).json({
-//       message: 'Login successful',
-//       user: {
-//         username: user.username,
-//         group: user.groups
-//       }
-//     });
-//   } catch (error) {
-//     console.error(error);
-//     res.status(500).json({ error: 'Internal Server Error' });
-//   }
-// });
-
-
 
 app.post('/api/login', async (req, res) => {
   const { username, password } = req.body;
@@ -130,16 +98,6 @@ app.post('/api/user-group', async (req, res) => {
 
 
 
-
-
-
-
-
-
-
-
-
-
 app.get('/api/products', async (req, res) => {
   const { sortBy, sortOrder } = req.query;
 
@@ -191,84 +149,269 @@ app.get('/api/products/:productId/reviews', async (req, res) => {
   }
 });
 
-// Dummy cart data
-let cart = [];
 
-// Get cart items
-app.get('/api/cart', (req, res) => {
-  res.status(200).json({ success: true, cart });
-});
+// Function to verify and decode token
+const verifyToken = (token) => {
+  try {
+    // Token should be a valid Base64-encoded string with the structure of 'header.payload.signature'
+    const [payload] = token.split('.');
 
-// Add to cart
-app.post('/api/cart/add', async (req, res) => {
-  const { productId, quantity } = req.body;
+    if (!payload) {
+      return null; // Invalid token format
+    }
 
-  if (!productId || quantity === undefined) {
-    return res.status(400).json({ error: 'Product ID and quantity are required' });
+    // Decode payload (Base64-decoded JSON)
+    const decoded = JSON.parse(Buffer.from(payload, 'base64').toString('utf8'));
+
+    // Optionally: Add additional checks on decoded content, like checking user existence or validity
+    return decoded;
+  } catch (err) {
+    console.error("Token verification failed:", err);
+    return null; // Invalid or malformed token
+  }
+};
+
+
+
+app.post('/api/cart/create', async (req, res) => {
+  const { token } = req.body; // Get token from the frontend request body
+
+  if (!token) {
+    return res.status(400).json({ error: 'Token is required' });
+  }
+
+  const user = verifyToken(token); // Verify and decode the token
+
+  if (!user || !user.username) {
+    return res.status(401).json({ error: 'Invalid token' });
   }
 
   try {
-    const result = await pool.query(
-      'SELECT * FROM Products WHERE product_id = $1',
-      [productId]
-    );
+    // Check if the user already has a cart (using username instead of userId)
+    const result = await pool.query('SELECT * FROM carts WHERE username = $1', [user.username]);
+    let cartId;
 
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Product not found' });
-    }
-
-    const product = result.rows[0];
-    const existingProduct = cart.find(item => item.product_id === productId);
-
-    if (existingProduct) {
-      existingProduct.quantity += quantity;
+    if (result.rows.length > 0) {
+      // User already has a cart
+      cartId = result.rows[0].cart_id;
     } else {
-      cart.push({
-        product_id: product.product_id,
-        name: product.name,
-        description: product.description,
-        price: product.price,
-        image: product.image,
-        quantity
-      });
+      // Create a new cart for the user
+      const newCartResult = await pool.query(
+        'INSERT INTO carts (username) VALUES ($1) RETURNING cart_id',
+        [user.username]
+      );
+      cartId = newCartResult.rows[0].cart_id;
     }
 
-    res.status(200).json({ success: true, cart });
+    res.status(200).json({ cartId });
   } catch (error) {
-    console.error(error);
+    console.error('Error creating cart:', error);
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });
 
 
-// Update cart item quantity
-app.post('/api/cart/update', (req, res) => {
-  const { productId, quantity } = req.body;
+app.post('/api/cart/add', async (req, res) => {
+  const { token, cartId, productId, quantity } = req.body;
 
-  if (!productId || quantity === undefined) {
-    return res.status(400).json({ error: 'Product ID and quantity are required' });
+  if (!token || !cartId || !productId || quantity === undefined) {
+    return res.status(400).json({ error: 'Token, Cart ID, Product ID, and Quantity are required' });
   }
 
-  const productIndex = cart.findIndex(item => item.product_id === productId);
-  if (productIndex !== -1) {
-    cart[productIndex].quantity = quantity;
+  console.log('Token received:', token);
+  const user = verifyToken(token); // Verify and decode the token
+  console.log('Decoded user:', user);
+
+  // Adjust this condition to check for 'user.username' instead of 'user.userId'
+  if (!user || !user.username) {
+    return res.status(401).json({ error: 'Invalid token' });
   }
 
-  res.status(200).json({ success: true, cart });
+  try {
+    // Ensure the cart exists
+    const cartResult = await pool.query(
+      `SELECT cart_id FROM carts WHERE cart_id = $1`,
+      [cartId]
+    );
+
+    if (cartResult.rows.length === 0) {
+      // If cart does not exist, create it (you can adjust the user_id assignment as necessary)
+      await pool.query(
+        `INSERT INTO carts (cart_id, username) VALUES ($1, $2)`,
+        [cartId, user.username]
+      );
+    }
+
+    // Now insert the cart item
+    const result = await pool.query(
+      `INSERT INTO cart_items (cart_id, product_id, quantity)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (cart_id, product_id)
+       DO UPDATE SET quantity = cart_items.quantity + $3
+       RETURNING cart_item_id`,
+      [cartId, productId, quantity]
+    );
+
+    res.status(200).json({ success: true, cartItemId: result.rows[0].cart_item_id });
+  } catch (error) {
+    console.error('Error adding to cart:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
 });
 
-// Remove from cart
-app.post('/api/cart/remove', (req, res) => {
-  const { productId } = req.body;
 
-  if (!productId) {
-    return res.status(400).json({ error: 'Product ID is required' });
+
+
+
+
+app.get('/api/cart/:cartId', async (req, res) => {
+  const { cartId } = req.params;
+
+  try {
+    const result = await pool.query(
+      `SELECT ci.cart_item_id, ci.product_id, ci.quantity, p.name, p.price, p.image
+       FROM cart_items ci
+       JOIN products p ON ci.product_id = p.product_id
+       WHERE ci.cart_id = $1`,
+      [cartId]
+    );
+    res.status(200).json({ success: true, cartItems: result.rows });
+  } catch (error) {
+    console.error('Error fetching cart items:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+app.post('/api/cart/update', async (req, res) => {
+  const { cartItemId, quantity } = req.body;
+
+  if (!cartItemId || quantity === undefined) {
+    return res.status(400).json({ error: 'Cart Item ID and quantity are required' });
   }
 
-  cart = cart.filter(item => item.product_id !== productId);
-
-  res.status(200).json({ success: true, cart });
+  try {
+    await pool.query(
+      `UPDATE cart_items SET quantity = $1 WHERE cart_item_id = $2`,
+      [quantity, cartItemId]
+    );
+    res.status(200).json({ success: true });
+  } catch (error) {
+    console.error('Error updating cart item:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
 });
+
+app.post('/api/cart/remove', async (req, res) => {
+  const { cartItemId } = req.body;
+
+  if (!cartItemId) {
+    return res.status(400).json({ error: 'Cart Item ID is required' });
+  }
+
+  try {
+    await pool.query(
+      `DELETE FROM cart_items WHERE cart_item_id = $1`,
+      [cartItemId]
+    );
+    res.status(200).json({ success: true });
+  } catch (error) {
+    console.error('Error removing cart item:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+
+app.post('/api/cart/validate-voucher', async (req, res) => {
+  const { voucherCode } = req.body;
+
+  try {
+    // Query to check if the voucher is valid
+    const result = await pool.query(
+      'SELECT voucher_code, voucher_type, amount, valid_from, valid_until ' +
+      'FROM public.vouchers ' +
+      'WHERE voucher_code = $1 ' +
+      'AND CURRENT_DATE BETWEEN valid_from AND valid_until',
+      [voucherCode]
+    );
+
+    if (result.rows.length === 0) {
+      // Voucher is invalid or expired
+      return res.json({ success: false, message: 'Invalid or expired voucher code.' });
+    }
+
+    const voucher = result.rows[0];
+
+    // Calculate the discount value based on voucher type
+    let discountValue = 0;
+    if (voucher.voucher_type === 'percentage') {
+      discountValue = voucher.amount; // Return percentage value for percentage-based discount
+    } else if (voucher.voucher_type === 'fixed') {
+      discountValue = voucher.amount; // Return fixed value for fixed discounts
+    }
+
+    // Send a unified discount field to the frontend
+    res.json({
+      success: true,
+      discount: discountValue,
+      discountType: voucher.voucher_type, // 'fixed' or 'percentage'
+    });
+
+  } catch (error) {
+    console.error('Error validating voucher:', error);
+    res.status(500).json({ success: false, message: 'Server error during voucher validation.' });
+  }
+});
+
+app.post('/api/cart/checkout', async (req, res) => {
+  const { cartId, voucherCode } = req.body;
+
+  try {
+    // Fetch cart items
+    const cartItemsResult = await pool.query(
+      'SELECT * FROM cart_items WHERE cart_id = $1',
+      [cartId]
+    );
+    
+    // Fetch voucher if applied
+    let voucher = null;
+    if (voucherCode) {
+      const voucherResult = await pool.query(
+        'SELECT voucher_code, voucher_type, amount FROM vouchers WHERE voucher_code = $1',
+        [voucherCode]
+      );
+      voucher = voucherResult.rows[0];
+    }
+
+    // Calculate total and apply voucher if needed
+    let totalAmount = cartItemsResult.rows.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    let discount = 0;
+    if (voucher) {
+      if (voucher.voucher_type === 'percentage') {
+        discount = totalAmount * (voucher.amount / 100);
+      } else if (voucher.voucher_type === 'fixed') {
+        discount = voucher.amount;
+      }
+    }
+    totalAmount -= discount;
+
+    // Save order and cart data (simplified)
+    const orderResult = await pool.query(
+      'INSERT INTO orders (cart_id, total_amount, voucher_code) VALUES ($1, $2, $3) RETURNING *',
+      [cartId, totalAmount, voucherCode]
+    );
+
+    // Clear the cart after checkout
+    await pool.query('DELETE FROM cart_items WHERE cart_id = $1', [cartId]);
+
+    res.json({ success: true, orderId: orderResult.rows[0].order_id, totalAmount });
+  } catch (error) {
+    console.error('Error during checkout:', error);
+    res.status(500).json({ success: false, message: 'Error processing checkout' });
+  }
+});
+
+
+
 
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);

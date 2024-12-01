@@ -2,8 +2,10 @@ import './style.scss';
 import './style2.scss';
 import { useState, useEffect, useRef } from 'react';
 import { ProductDetail } from '../ProductDetail';
+import { useAuth } from '../Header/User/AuthContext'
 
 export function ProductGrid() {
+    const { user } = useAuth(); // Access the logged-in user from the context
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [products, setProducts] = useState([]);
     const [sortBy, setSortBy] = useState('name'); // Default sort by name
@@ -12,6 +14,62 @@ export function ProductGrid() {
     const [selectedQuantity, setSelectedQuantity] = useState({}); // State to handle quantity per product
     const [notification, setNotification] = useState({ message: '', type: '' }); // State for notifications
     const detailRef = useRef(null);
+
+// Function to generate a new unique cart ID using UUID
+const generateNewCartId = () => {
+    // Generate a random UUID (version 4) for cart ID
+    return 'cart-' + Math.random().toString(36).substr(2, 9); // or use a library like uuid
+};
+
+// In your useEffect to check if a cartId exists or needs to be generated
+useEffect(() => {
+    let cartId = localStorage.getItem('cartId');
+    
+    if (!cartId) {
+        // If no cart ID is found, generate a new one
+        cartId = generateNewCartId();
+        localStorage.setItem('cartId', cartId); // Store it in localStorage
+    }
+
+    // Optionally, send the cartId to the server to initialize or associate it with the user
+}, []);
+
+    
+useEffect(() => {
+    const ensureCartId = async () => {
+        // First, check if cartId already exists in localStorage
+        let cartId = localStorage.getItem('cartId');
+        
+        if (!cartId && user) {
+            try {
+                // Use the /api/cart/create route to get or create a cart
+                const response = await fetch('http://localhost:3000/api/cart/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        token: user.token // Use the user token from AuthContext
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.cartId) {
+                    localStorage.setItem('cartId', data.cartId);
+                    cartId = data.cartId;
+                }
+            } catch (error) {
+                console.error('Error creating cart:', error);
+            }
+        }
+    };
+
+    if (user) {
+        ensureCartId();
+    }
+}, [user]);
+    
 
     useEffect(() => {
         fetch(`http://localhost:3000/api/products?sortBy=${sortBy}&sortOrder=${sortOrder}`)
@@ -64,43 +122,60 @@ export function ProductGrid() {
 
     const handleAddToCart = (product) => {
         if (visibleInput === product.product_id) {
-            // Second click: Add to cart
-            const quantity = selectedQuantity[product.product_id] || 1; // Default to 1 if not set
-
+            const quantity = selectedQuantity[product.product_id] || 1;
+        
             if (isNaN(quantity) || quantity <= 0) {
                 setNotification({ message: "Invalid quantity.", type: 'failed' });
                 return;
             }
-
+        
+            const cartId = localStorage.getItem('cartId');
+            const token = localStorage.getItem('token'); // Get token from AuthContext
+        
+            if (!cartId) {
+                setNotification({ message: 'Cart ID is missing.', type: 'failed' });
+                return;
+            }
+        
+            if (!token) {
+                setNotification({ message: 'Authentication token is missing.', type: 'failed' });
+                return;
+            }
+        
+            // Send the request with cartId, productId, quantity, and token
             fetch('http://localhost:3000/api/cart/add', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'Authorization': `${token}` // Include token in the Authorization header
                 },
                 body: JSON.stringify({
+                    token: token,
+                    cartId: cartId,
                     productId: product.product_id,
                     quantity: quantity
-                })
+                }),
             })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        setNotification({ message: 'Product added to cart!', type: 'success' });
-                        setSelectedQuantity({ ...selectedQuantity, [product.product_id]: 1 }); // Reset quantity to 1 for that product
-                        setVisibleInput(null); // Hide input after adding to cart
-                    } else {
-                        setNotification({ message: 'Failed to add product to cart.', type: 'failed' });
-                    }
-                })
-                .catch(error => {
-                    console.error('Error adding product to cart:', error);
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    setNotification({ message: 'Product added to cart!', type: 'success' });
+                    setSelectedQuantity({ ...selectedQuantity, [product.product_id]: 1 });
+                    setVisibleInput(null);
+                } else {
                     setNotification({ message: 'Failed to add product to cart.', type: 'failed' });
-                });
+                }
+            })
+            .catch(error => {
+                console.error('Error adding product to cart:', error);
+                setNotification({ message: 'Failed to add product to cart.', type: 'failed' });
+            });
         } else {
-            // First click: Show input field
             setVisibleInput(product.product_id);
         }
     };
+    
+    
 
     const handleQuantityChange = (productId, value) => {
         setSelectedQuantity({ ...selectedQuantity, [productId]: parseInt(value, 10) });

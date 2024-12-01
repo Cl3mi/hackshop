@@ -398,6 +398,31 @@ ALTER TABLE ONLY public.reviews
 
 
 --
+-- Add Cart
+--
+
+-- Table for storing user carts
+CREATE TABLE public.carts (
+    cart_id VARCHAR(255) PRIMARY KEY,
+    username VARCHAR(255) REFERENCES public.users(username),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Table for storing cart items
+CREATE TABLE public.cart_items (
+    cart_item_id SERIAL PRIMARY KEY,
+    cart_id VARCHAR(255) REFERENCES public.carts(cart_id) ON DELETE CASCADE,
+    product_id INTEGER REFERENCES public.products(product_id),
+    quantity INTEGER NOT NULL,
+    CONSTRAINT quantity_check CHECK (quantity > 0),
+    CONSTRAINT unique_cart_item UNIQUE (cart_id, product_id)
+);
+
+
+
+
+--
 -- PostgreSQL database dump complete
 --
 

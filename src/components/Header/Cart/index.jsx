@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import './style.scss';
 
 export function Cart() {
+    // todo: update for new cart database
     const [count, setCount] = useState(0); // Initialize count state
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
