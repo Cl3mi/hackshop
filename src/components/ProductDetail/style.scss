@@ -92,10 +92,15 @@
         justify-content: flex-end;
         gap:25px;
     }
+    &__review_container {
+        height:250px;
+        padding-bottom: 30px;
+    }
     &__reviews {
         width:100%;
+        min-height:20%;
         height:100%;
-        overflow-x:scroll;
+        overflow-y:scroll;
         display: flex;
         flex-direction: column;
         gap:20px;
@@ -104,19 +109,22 @@
             color: white;
         } 
         .filled {
-            color: #ffd700 !important;   
+            color: #ffd700 !important;
         }
     }
     &__review {
+        height:100%;
         display: flex;
         flex-direction: column;
         justify-content: center;
         padding:5px 0 20px 0;
         border-bottom:solid 1px #444444;
+
         &_user {
             font-size: 0.8rem;
-            font-weight: 600;
-
+            font-weight: 500;
+            margin:5px 0 0 0;
+            text-decoration: underline solid 1px var(--primary-color);
         }
     }
 }

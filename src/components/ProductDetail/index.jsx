@@ -65,15 +65,15 @@ export function ProductDetail({ product, onClose }) {
                 </div>
                 <div className="product__detail__info">
                     <h2 className="product__detail__info">{product.name}</h2>
-                        <p className="product__detail__info_description">{product.description}</p>
-                        <p className="product__detail__info_price">€{product.price}</p>
-                        <div className="product__detail_options">
-                            <Quantity value={quantity} onChange={(newQuantity) => setQuantity(newQuantity)} />
-                            <AddToCart onClick={() => handleAddToCart(product, quantity, onClose)} />
-                        </div>
+                    <p className="product__detail__info_description">{product.description}</p>
+                    <p className="product__detail__info_price">€{product.price}</p>
+                    <div className="product__detail_options">
+                        <Quantity value={quantity} onChange={(newQuantity) => setQuantity(newQuantity)} />
+                        <AddToCart onClick={() => handleAddToCart(product, quantity, onClose)} />
+                    </div>
                 </div>
             </div>
-            <div className='product__detail__reviews'>
+            <div className='product__detail__review_container'>
                 <h3>Reviews</h3>
                 {loading && <p>Loading reviews...</p>}
                 {error && <p>Error loading reviews: {error.message}</p>}
@@ -82,8 +82,8 @@ export function ProductDetail({ product, onClose }) {
                         reviews.map((review, index) => (
                             <div key={index} className='product__detail__review'>
                                 <p className='product__detail__review_user'>{review.username}</p>
-                                <p>{renderStars(review.rating)}</p>                            
                                 <p>{review.review}</p>
+                                <p>{renderStars(review.rating)}</p>
                             </div>
                         ))
                     ) : (
