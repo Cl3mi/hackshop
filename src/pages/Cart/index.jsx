@@ -146,7 +146,7 @@ export function Cart() {
 
   // Recalculate discounted total if a discount is applied
   const discountedAmount = voucherApplied
-    ? (voucherApplied.type === 'percentage'
+    ? Math.max(0, voucherApplied.type === 'percentage'
       ? totalAmount * (1 - voucherApplied.value / 100)
       : totalAmount - voucherApplied.value)
     : totalAmount;
