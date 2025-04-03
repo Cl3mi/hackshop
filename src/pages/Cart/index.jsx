@@ -19,11 +19,24 @@ export function Cart() {
     const fetchCartItems = async () => {
       const cartId = localStorage.getItem('cartId');
 
+      if (!cartId) {
+        console.error("No cart ID found in localStorage.");
+        setError("No cart ID found.");
+        setLoading(false);
+        return;
+      }
+
       try {
         const response = await fetch(`http://localhost:3000/api/cart/${cartId}`);
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
+
+        const contentType = response.headers.get("content-type");
+        if (!contentType || !contentType.includes("application/json")) {
+          throw new Error("Expected JSON but received non-JSON response.");
+        }
+
         const data = await response.json();
         if (data.success) {
           setCartItems(data.cartItems); // Make sure this aligns with your backend response

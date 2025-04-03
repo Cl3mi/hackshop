@@ -1,20 +1,41 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../Header/User/AuthContext';
 import Celebrate from '../Buttons/Celebrate';
-
+import * as jwtDecode from 'jwt-decode';
 export function Admin() {
   const { user } = useAuth();
   const [userGroup, setUserGroup] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [username, setUsername] = useState(null);
+
+  // Extract username from user or localStorage
+  useEffect(() => {
+    if (user && user.username) {
+      setUsername(user.username);
+    } else {
+      // Fallback: Decode token from localStorage
+      const token = localStorage.getItem('token');
+      if (token) {
+        try {
+          const decodedToken = jwtDecode(token);
+          if (decodedToken.username) {
+            setUsername(decodedToken.username);
+          }
+        } catch (err) {
+          console.error('Failed to decode token:', err);
+        }
+      }
+    }
+  }, [user]);
 
   useEffect(() => {
     const fetchUserGroup = async () => {
-      setLoading(true); // Start loading whenever `user` changes
+      setLoading(true);
 
-      if (!user || !user.username) {
+      if (!username) {
         setError({
-          message: 'Please Log in to use all features.',
+          message: 'Please log in to use all features.',
           className: 'login__error-message',
         });
         setLoading(false);
@@ -27,7 +48,7 @@ export function Admin() {
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ username: user.username }),
+          body: JSON.stringify({ username }),
         });
 
         if (!response.ok) {
@@ -40,17 +61,20 @@ export function Admin() {
       } catch (err) {
         setError({
           message: err.message,
-          className: 'error-message', // Use the same CSS class
+          className: 'error-message',
         });
       } finally {
         setLoading(false);
       }
     };
 
-    fetchUserGroup();
-  }, [user]);
+    if (username) {
+      fetchUserGroup();
+    }
+  }, [username]);
 
   console.log('User:', user);
+  console.log('Username:', username);
   console.log('UserGroup:', userGroup);
   console.log('Loading:', loading);
   console.log('Error:', error);
@@ -58,11 +82,7 @@ export function Admin() {
   if (loading) return <p>Loading...</p>;
 
   if (error) {
-    return (
-      <p className={error.className}>
-        {error.message}
-      </p>
-    );
+    return <p className={error.className}>{error.message}</p>;
   }
 
   return (

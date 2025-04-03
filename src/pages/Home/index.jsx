@@ -17,7 +17,7 @@ const images = [
     "https://images.pexels.com/photos/1287145/pexels-photo-1287145.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
     "https://images.pexels.com/photos/933054/pexels-photo-933054.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1",
     "https://images.pexels.com/photos/4091975/pexels-photo-4091975.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1"
-  ];
+];
 
 // const SliderData = [
 //     {
@@ -59,7 +59,7 @@ export function Home() {
         <>
             <HeaderHandler />
             <Admin />
-        <ProductDetail />
+            <ProductDetail />
             <ProductGrid />
 
             {/* <HeaderBig
@@ -73,7 +73,7 @@ export function Home() {
             </div>
             <HeaderSlider />
             <ImageSlider slides={SliderData} /> */}
-            
+
             {/* <SplitView
                 displayImageLeft={true}
                 title="Split View Example"
@@ -147,7 +147,7 @@ export function Home() {
                 linkText="See full article"
                 backgroundImage={backgroundImage}
                 /> */}
-            
+
             {/* <Footer />  */}
         </>
 

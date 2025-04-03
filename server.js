@@ -275,6 +275,7 @@ app.get('/api/cart/:cartId', async (req, res) => {
        WHERE ci.cart_id = $1`,
       [cartId]
     );
+    console.log('Query result:', result.rows); // Debugging
     res.status(200).json({ success: true, cartItems: result.rows });
   } catch (error) {
     console.error('Error fetching cart items:', error);
@@ -371,7 +372,7 @@ app.post('/api/cart/checkout', async (req, res) => {
       'SELECT * FROM cart_items WHERE cart_id = $1',
       [cartId]
     );
-    
+
     // Fetch voucher if applied
     let voucher = null;
     if (voucherCode) {
