@@ -3,16 +3,27 @@ import './style.scss';
 import AddToCart from '../Buttons/AddToCart';
 import Quantity from '../Buttons/Quantity';
 import { handleAddToCart } from '../../utils/addToCart';
+import { useAuth } from '../Header/User/AuthContext'; // Import the useAuth hook
 
 export function ProductDetail({ product, onClose }) {
+    const { user } = useAuth(); // Get the user from AuthContext
     const [reviews, setReviews] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [quantity, setQuantity] = useState(1);
+    const [reviewWrite, setReviewWrite] = useState(false);
+    const [reviewText, setReviewText] = useState('');
+    const [reviewRating, setReviewRating] = useState(0);
+    const [hoverRating, setHoverRating] = useState(0);
 
     useEffect(() => {
         if (product && product.product_id) {
-            fetch(`http://localhost:3000/api/products/${product.product_id}/reviews`)
+            fetch(`http://localhost:3000/api/products/${product.product_id}/reviews`, {
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${localStorage.getItem('token')}`, // Add token to request headers
+                }
+            })
                 .then(response => {
                     if (!response.ok) {
                         throw new Error('Network response was not ok');
@@ -29,7 +40,17 @@ export function ProductDetail({ product, onClose }) {
                     setLoading(false);
                 });
         }
-    }, [product]);
+    }, [product, user]); // Add user as dependency to re-run if user changes
+
+    useEffect(() => {
+        // Force script execution after reviews are loaded/rendered
+        const scriptTags = document.querySelectorAll('.product__detail__review_content script');
+        scriptTags.forEach((script) => {
+            const newScript = document.createElement('script');
+            newScript.innerHTML = script.innerHTML; // Use innerHTML to get the script's code
+            document.body.appendChild(newScript);  // Append the new script to the body or head
+        });
+    }, [reviews]); // Run when reviews are loaded/updated
 
     const renderStars = (rating) => {
         const filledStars = Math.floor(rating);
@@ -47,6 +68,64 @@ export function ProductDetail({ product, onClose }) {
                 ))}
             </>
         );
+    };
+
+    const renderSelectableStars = () => {
+        return (
+            <div className="star-selector">
+                {[1, 2, 3, 4, 5].map((num) => (
+                    <span
+                        key={num}
+                        className={`star ${num <= (hoverRating || reviewRating) ? 'filled' : 'empty'}`}
+                        onClick={() => setReviewRating(num)}
+                        onMouseEnter={() => setHoverRating(num)}
+                        onMouseLeave={() => setHoverRating(0)}
+                        style={{ cursor: 'pointer' }}
+                    >
+                        ★
+                    </span>
+                ))}
+            </div>
+        );
+    };
+
+    const handleSaveReview = () => {
+        if (!reviewText || reviewRating === 0) {
+            alert('Please provide a review and rating.');
+            return;
+        }
+
+        const reviewData = {
+            review: reviewText,
+            rating: reviewRating,
+        };
+
+        const token = localStorage.getItem('token');  // Retrieve the token from localStorage
+
+        fetch(`http://localhost:3000/api/products/${product.product_id}/writereview`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,  // Attach token as Bearer token
+            },
+            body: JSON.stringify(reviewData),
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Error saving review');
+                }
+                return response.json();
+            })
+            .then(data => {
+                setReviews((prevReviews) => [...prevReviews, data.review]);
+                setReviewText('');
+                setReviewRating(0);
+                setReviewWrite(false);
+            })
+            .catch(error => {
+                console.error('Error saving review:', error);
+                setError(error);
+            });
     };
 
     if (!product) return null;
@@ -73,16 +152,38 @@ export function ProductDetail({ product, onClose }) {
                     </div>
                 </div>
             </div>
+
             <div className='product__detail__review_container'>
                 <h3>Reviews</h3>
+                <span className='product__detail__review__write'>
+                    <a onClick={() => setReviewWrite(prev => !prev)}>Write Review</a>
+                    {reviewWrite && (
+                        <>
+                            {renderSelectableStars()}
+                            <textarea
+                                placeholder="Tell us what you think"
+                                value={reviewText}
+                                onChange={(e) => setReviewText(e.target.value)}
+                            />
+                            <button onClick={handleSaveReview}>Save Review</button>
+                        </>
+                    )}
+                </span>
+
                 {loading && <p>Loading reviews...</p>}
                 {error && <p>Error loading reviews: {error.message}</p>}
+
                 <div className='product__detail__reviews'>
                     {reviews.length > 0 ? (
                         reviews.map((review, index) => (
                             <div key={index} className='product__detail__review'>
                                 <p className='product__detail__review_user'>{review.username}</p>
-                                <p>{review.review}</p>
+                                <div
+                                    className='product__detail__review_content'
+                                    dangerouslySetInnerHTML={{
+                                        __html: review.review
+                                    }}
+                                />
                                 <p>{renderStars(review.rating)}</p>
                             </div>
                         ))

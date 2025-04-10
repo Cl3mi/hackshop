@@ -150,6 +150,51 @@ app.get('/api/products/:productId/reviews', async (req, res) => {
 });
 
 
+import { jwtDecode } from "jwt-decode";
+// Route to write reviews for a specific product into DB
+app.post('/api/products/:productId/writereview', async (req, res) => {
+  const { productId } = req.params;
+  const { rating, review } = req.body;
+
+  const token = req.headers.authorization?.split(' ')[1];  // Get token from Authorization header
+
+  if (!token) {
+    return res.status(401).json({ error: 'Token is missing or invalid' });
+  }
+
+  try {
+    const decodedToken = jwtDecode(token);  // Verify the token using the secret key
+
+    const username = decodedToken.username;  // Extract the username from the decoded token
+
+    if (!username) {
+      return res.status(401).json({ error: 'User not authenticated' });
+    }
+
+    if (!rating || isNaN(rating) || rating < 1 || rating > 5 || !review) {
+      return res.status(400).json({ error: 'Invalid rating or review content' });
+    }
+
+    try {
+      const result = await pool.query(
+        'INSERT INTO Reviews (username, product_id, rating, review) VALUES ($1, $2, $3, $4) RETURNING *',
+        [username, productId, rating, review]
+      );
+
+      res.status(201).json({
+        message: 'Review added successfully',
+        review: result.rows[0]
+      });
+    } catch (error) {
+      console.error('Error saving review:', error);
+      res.status(500).json({ error: 'Internal Server Error' });
+    }
+  } catch (error) {
+    console.error('Invalid token:', error);
+    res.status(401).json({ error: 'Invalid token or expired token' });
+  }
+});
+
 // Function to verify and decode token
 const verifyToken = (token) => {
   try {
