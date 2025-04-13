@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../Header/User/AuthContext';
 import Celebrate from '../Buttons/Celebrate';
-import * as jwtDecode from 'jwt-decode';
+import { jwtDecode } from "jwt-decode";
+
 export function Admin() {
   const { user } = useAuth();
   const [userGroup, setUserGroup] = useState(null);

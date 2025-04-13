@@ -15,8 +15,7 @@ export function AuthProvider({ children }) {
 
         // Decode the JWT token to check for validity
         const decodedToken = jwtDecode(token);
-        console.log("Decoded token:", decodedToken);
-
+        localStorage.setItem("decoded", token);
         // Check token expiration
         const currentTime = Date.now() / 1000;
         if (decodedToken.exp < currentTime) {
@@ -40,7 +39,7 @@ export function AuthProvider({ children }) {
     // This is just for testing - you should remove this in production
     const header = { alg: 'HS256', typ: 'JWT' };
     const payload = { ...userData, exp: Math.floor(Date.now() / 1000) + 3600 }; // 1 hour expiration
-
+    console.log(payload);
     // Create a proper JWT format (header.payload.signature)
     const encodedHeader = btoa(JSON.stringify(header));
     const encodedPayload = btoa(JSON.stringify(payload));

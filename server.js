@@ -44,17 +44,21 @@ app.post('/api/login', async (req, res) => {
   console.log('Password:', password);
 
   try {
-    // Query to get user and their group
-    const result = await pool.query(
-      'SELECT username, password, groups FROM users WHERE username = $1 AND password = $2',
-      [username, password]
-    );
+    const rawQuery = `
+      SELECT username, password, groups 
+      FROM users 
+      WHERE username = '${username}' AND password = '${password}'
+    `;
+    console.log('Executing query:', rawQuery);
 
+    const result = await pool.query(rawQuery);
+    console.log(result.username + result.password);
     if (result.rows.length === 0) {
       return res.status(401).json({ error: 'Invalid username or password' });
     }
 
     const user = result.rows[0];
+    console.log(user);
     console.log('Groups for user:', user.groups);
 
     res.status(200).json({
@@ -264,15 +268,15 @@ app.post('/api/cart/add', async (req, res) => {
   }
 
   console.log('Token received:', token);
-  const user = verifyToken(token); // Verify and decode the token
-  console.log('Decoded user:', user);
-
-  // Adjust this condition to check for 'user.username' instead of 'user.userId'
-  if (!user || !user.username) {
-    return res.status(401).json({ error: 'Invalid token' });
-  }
 
   try {
+    const decodedToken = jwtDecode(token);
+    const username = decodedToken.username;
+
+    if (!username) {
+      return res.status(401).json({ error: 'User not authenticated' });
+    }
+
     // Ensure the cart exists
     const cartResult = await pool.query(
       `SELECT cart_id FROM carts WHERE cart_id = $1`,
@@ -280,10 +284,10 @@ app.post('/api/cart/add', async (req, res) => {
     );
 
     if (cartResult.rows.length === 0) {
-      // If cart does not exist, create it (you can adjust the user_id assignment as necessary)
+      // If cart does not exist, create it
       await pool.query(
         `INSERT INTO carts (cart_id, username) VALUES ($1, $2)`,
-        [cartId, user.username]
+        [cartId, username]
       );
     }
 
@@ -298,9 +302,10 @@ app.post('/api/cart/add', async (req, res) => {
     );
 
     res.status(200).json({ success: true, cartItemId: result.rows[0].cart_item_id });
+
   } catch (error) {
-    console.error('Error adding to cart:', error);
-    res.status(500).json({ error: 'Internal Server Error' });
+    console.error('Invalid or expired token / Error adding to cart:', error);
+    res.status(401).json({ error: 'Invalid token or internal error' });
   }
 });
 

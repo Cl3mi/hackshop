@@ -6,27 +6,36 @@
  * @param {number} quantity - The quantity of the product.
  * @param {Function} onClose - Callback function to close the detail view.
  */
-export const handleAddToCart = (product, quantity, onClose) => {
-    fetch('http://localhost:3000/api/cart/add', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            productId: product.product_id,
-            quantity: quantity
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert('Product added to cart!');
-            onClose(); // Close the detail view after adding to cart
-        } else {
-            alert('Failed to add product to cart.');
+
+export const handleAddToCart = async (product, quantity, onClose) => {
+    const token = localStorage.getItem('token');
+
+    try {
+        const response = await fetch('http://localhost:3000/api/cart/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+                product_id: product.product_id,
+                quantity: quantity,
+            }),
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            console.error('Failed to add to cart:', errorData);
+            alert(`Error: ${errorData.message || 'Unable to add to cart'}`);
+            return;
         }
-    })
-    .catch(error => {
-        console.error('Error adding product to cart:', error);
-    });
+
+        const data = await response.json();
+        console.log('Added to cart:', data);
+        onClose();
+    } catch (error) {
+        console.error('Error in handleAddToCart:', error);
+        alert('Something went wrong.');
+    }
 };
+

@@ -21,7 +21,7 @@ export function ProductDetail({ product, onClose }) {
             fetch(`http://localhost:3000/api/products/${product.product_id}/reviews`, {
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${localStorage.getItem('token')}`, // Add token to request headers
+                    Authorization: `${localStorage.getItem('token')}`, // Add token to request headers
                 }
             })
                 .then(response => {
