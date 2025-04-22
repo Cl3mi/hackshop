@@ -55,6 +55,7 @@ export function LogIn() {
         //authLogin(decodedToken); // You can store username, group, etc., from the decoded token
 
         login({ username: data.user.username, group: data.user.groups });
+        console.log(data.user.username);
         window.location.href = '/'; // Or use navigate() if using React Router
       } else {
         setLoginValid(false);

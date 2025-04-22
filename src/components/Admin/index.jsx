@@ -77,10 +77,9 @@ export function Admin() {
   console.log('User:', user);
   console.log('Username:', username);
   console.log('UserGroup:', userGroup);
-  console.log('Loading:', loading);
   console.log('Error:', error);
 
-  if (loading) return <p>Loading...</p>;
+  if (loading) return <p>Please Log In...</p>;
 
   if (error) {
     return <p className={error.className}>{error.message}</p>;
