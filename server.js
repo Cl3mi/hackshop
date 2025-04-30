@@ -371,7 +371,7 @@ app.post('/api/cart/remove', async (req, res) => {
   }
 });
 
-
+/*
 app.post('/api/cart/validate-voucher', async (req, res) => {
   const { voucherCode } = req.body;
 
@@ -412,6 +412,7 @@ app.post('/api/cart/validate-voucher', async (req, res) => {
     res.status(500).json({ success: false, message: 'Server error during voucher validation.' });
   }
 });
+*/
 
 app.post('/api/cart/checkout', async (req, res) => {
   const { cartId, voucherCode } = req.body;
@@ -466,4 +467,60 @@ app.post('/api/cart/checkout', async (req, res) => {
 
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
+});
+
+//
+// Intercept Voucher Logic
+//
+let interceptEnabled = false;
+let interceptedResponse = null;
+let resolveForward = null;
+
+// Toggle intercept mode
+app.post("/intercept-toggle", (req, res) => {
+  interceptEnabled = req.body.enabled;
+  if (!interceptEnabled) interceptedResponse = null;
+  res.json({ status: "ok", interceptEnabled });
+});
+
+// Frontend fetches the intercepted response payload
+app.get("/intercepted", (req, res) => {
+  res.json({ interceptedResponse });
+});
+
+// Frontend sends modified response payload
+app.post("/forward", (req, res) => {
+  if (resolveForward) {
+    resolveForward(req.body.payload);
+    resolveForward = null;
+    interceptedResponse = null;
+    return res.json({ status: "forwarded" });
+  }
+  res.status(400).json({ error: "No pending response" });
+});
+
+// ✅ Intercept response logic here
+app.post("/api/cart/validate-voucher", async (req, res) => {
+  const simulatedResponse = {
+    success: true,
+    discount: "15.00",
+    discountType: "percentage",
+  };
+
+  if (interceptEnabled) {
+    interceptedResponse = simulatedResponse;
+
+    const manipulatedResponse = await new Promise((resolve) => {
+      resolveForward = resolve;
+    });
+
+    return res.json(manipulatedResponse);
+  }
+
+  res.json(simulatedResponse);
+});
+
+
+app.listen(3001, () => {
+  console.log("Backend listening on 3001");
 });
