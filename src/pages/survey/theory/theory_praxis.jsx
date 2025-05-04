@@ -1,0 +1,19 @@
+import React, { useEffect, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import 'github-markdown-css';
+
+export function TheoryPraxis() {
+  const [markdown, setMarkdown] = useState('');
+
+  useEffect(() => {
+    fetch('/theory_praxis.md') // File should be in the `public/` folder of your React app
+      .then((res) => res.text())
+      .then(setMarkdown);
+  }, []);
+
+  return (
+    <div className="markdown-body" style={{ padding: '2rem' }}>
+      <ReactMarkdown>{markdown}</ReactMarkdown>
+    </div>
+  );
+}

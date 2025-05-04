@@ -3,6 +3,11 @@ import { Cart } from './pages/Cart/index.jsx';
 // import { DetailPage } from './pages/DetailPage/index.tsx';
 import { Home } from './pages/Home/index.jsx';
 import { Checkout } from './pages/Checkout/index.jsx';
+import { API } from './pages/API/index.jsx';
+import { Survey } from './pages/survey/index.jsx';
+import { Theory } from './pages/survey/theory/index.jsx';
+import { Praxis } from './pages/survey/theory/praxis.jsx';
+import { TheoryPraxis } from './pages/survey/theory/theory_praxis.jsx';
 import { LogIn } from './pages/LogIn.jsx';
 // import { LogIn } from './pages/LogIn/index.tsx'
 // import { Burgermenu } from './components/Burgermenu'
@@ -25,6 +30,11 @@ const App = () => {
       <Route path='/cart' element={<Cart />} />
       <Route path='/checkout' element={<Checkout />} />
       <Route path='/login' element={<LogIn />} />
+      <Route path='/survey' element={<Survey />} />
+      <Route path='/theory' element={<Theory />} />
+      <Route path='/theoriepraxis' element={<TheoryPraxis />} />
+      <Route path='/praxis' element={<Praxis />} />
+      <Route path='/proxy' element={<API />} />
       {/* <Route path='/products' element={<Products/>} /> */}
       {/* <Route path='/chats' element={<ChatWindow/>} /> */}
     </Routes>
