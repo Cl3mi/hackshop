@@ -1,6 +1,7 @@
+version: "3.8"
+
 services:
   postgres:
-    # image: postgres:9.6
     image: postgres:latest
     container_name: hackshop_db
     environment:
@@ -15,10 +16,37 @@ services:
     networks:
       - my_custom_network
 
-networks:
-  my_custom_network:
-    driver: bridge
+  backend:
+    container_name: hackshop_backend
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/hackshop
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+    networks:
+      - my_custom_network
+
+  frontend:
+    container_name: hackshop_frontend
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - my_custom_network
 
 volumes:
   hackshop_postgres_data:
-   external: true
+    external: true
+
+networks:
+  my_custom_network:
+    driver: bridge
