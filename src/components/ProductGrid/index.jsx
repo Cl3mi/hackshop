@@ -9,7 +9,7 @@ export function ProductGrid() {
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [products, setProducts] = useState([]);
     const [sortBy, setSortBy] = useState('price'); // Default sort by name
-    const [sortOrder, setSortOrder] = useState('DESC'); // Default sort order ascending
+    const [sortOrder, setSortOrder] = useState('ASC'); // Default sort order ascending
     const [visibleInput, setVisibleInput] = useState(null); // Product ID for which input is visible
     const [selectedQuantity, setSelectedQuantity] = useState({}); // State to handle quantity per product
     const [notification, setNotification] = useState({ message: '', type: '' }); // State for notifications
