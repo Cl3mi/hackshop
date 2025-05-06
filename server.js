@@ -16,7 +16,7 @@ const __dirname = path.dirname(__filename);
 // PostgreSQL connection pool
 const pool = new Pool({
   user: 'postgres',
-  host: 'db.clxmi.com',
+  host: '188.245.36.131',
   database: 'hackshop',
   password: 'postgres',
   port: 5432,
