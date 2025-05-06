@@ -141,7 +141,7 @@ export function ProductDetail({ product, onClose }) {
 
             <div className="product__detail__container">
                 <div className="product__detail__image">
-                    <img src={`../../public/${product.image}`} alt={product.name} />
+                    <img src={`../${product.image}`} alt={product.name} />
                 </div>
                 <div className="product__detail__info">
                     <h2 className="product__detail__info">{product.name}</h2>
