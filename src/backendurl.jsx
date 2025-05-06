@@ -3,7 +3,7 @@ const getBackendUrl = () => {
   
     // If the frontend is accessed via hackshop.clxmi.com, use the API URL
     if (currentHost === 'hackshop.clxmi.com') {
-      return 'https://api.clxmi.com';
+      return 'http://api.clxmi.com';
     } 
   
     // Otherwise, use localhost for development
