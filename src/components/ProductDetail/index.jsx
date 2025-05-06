@@ -4,7 +4,7 @@ import AddToCart from '../Buttons/AddToCart';
 import Quantity from '../Buttons/Quantity';
 import { handleAddToCart } from '../../utils/addToCart';
 import { useAuth } from '../Header/User/AuthContext'; // Import the useAuth hook
-import { backendUrl } from '../../../backendurl.jsx'
+import { backendUrl } from '../../backendurl'
 
 export function ProductDetail({ product, onClose }) {
     const { user } = useAuth(); // Get the user from AuthContext
