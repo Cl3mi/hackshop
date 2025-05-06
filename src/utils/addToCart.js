@@ -6,12 +6,12 @@
  * @param {number} quantity - The quantity of the product.
  * @param {Function} onClose - Callback function to close the detail view.
  */
-
+import { backendUrl } from "../backendurl";
 export const handleAddToCart = async (product, quantity, onClose) => {
     const token = localStorage.getItem('token');
 
     try {
-        const response = await fetch('http://localhost:3000/api/cart/add', {
+        const response = await fetch(`${backendUrl}/api/cart/add`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

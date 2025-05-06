@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from './AuthContext.jsx';
 import './style.scss';
+import { backendUrl } from '../../../backendurl.jsx'
 
 const Login = () => {
   const { user, login, logout } = useAuth(); // Include logout here
@@ -30,7 +31,7 @@ const Login = () => {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch('http://localhost:3000/api/login', {
+      const response = await fetch(`${backendUrl}/api/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

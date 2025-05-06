@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import './style.scss';
+import {backendUrl} from '../../../backendurl'
 
 export function Cart() {
     // todo: update for new cart database
@@ -10,7 +11,7 @@ export function Cart() {
     useEffect(() => {
         const fetchCartCount = async () => {
             try {
-                const response = await fetch('http://localhost:3000/api/cart');
+                const response = await fetch(`${backendUrl}/api/cart`);
                 if (!response.ok) {
                     throw new Error(`HTTP error! Status: ${response.status}`);
                 }

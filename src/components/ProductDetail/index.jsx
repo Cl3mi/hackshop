@@ -4,6 +4,7 @@ import AddToCart from '../Buttons/AddToCart';
 import Quantity from '../Buttons/Quantity';
 import { handleAddToCart } from '../../utils/addToCart';
 import { useAuth } from '../Header/User/AuthContext'; // Import the useAuth hook
+import { backendUrl } from '../../../backendurl.jsx'
 
 export function ProductDetail({ product, onClose }) {
     const { user } = useAuth(); // Get the user from AuthContext
@@ -18,7 +19,7 @@ export function ProductDetail({ product, onClose }) {
 
     useEffect(() => {
         if (product && product.product_id) {
-            fetch(`http://localhost:3000/api/products/${product.product_id}/reviews`, {
+            fetch(`${backendUrl}/api/products/${product.product_id}/reviews`, {
                 headers: {
                     'Content-Type': 'application/json',
                     Authorization: `${localStorage.getItem('token')}`, // Add token to request headers
@@ -102,7 +103,7 @@ export function ProductDetail({ product, onClose }) {
 
         const token = localStorage.getItem('token');  // Retrieve the token from localStorage
 
-        fetch(`http://localhost:3000/api/products/${product.product_id}/writereview`, {
+        fetch(`${backendUrl}/api/products/${product.product_id}/writereview`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

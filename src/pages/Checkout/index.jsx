@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useLocation } from "react-router-dom";
 import { HeaderHandler } from "../../components/Header";
 import "../Cart/style.scss"; // Ensure the path is correct
+import { backendUrl } from '../../backendurl';
 
 export function Checkout() {
   const [cartItems, setCartItems] = useState([]);
@@ -26,7 +27,7 @@ export function Checkout() {
       }
 
       try {
-        const response = await fetch(`http://localhost:3000/api/cart/${cartId}`);
+        const response = await fetch(`${backendUrl}/api/cart/${cartId}`);
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }

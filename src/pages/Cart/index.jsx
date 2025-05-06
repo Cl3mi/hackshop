@@ -4,6 +4,7 @@ import Remove from "../../components/Buttons/Remove";
 import Quantity from "../../components/Buttons/Quantity";
 import { HeaderHandler } from "../../components/Header";
 import "./style.scss";
+import { backendUrl } from '../../backendurl';
 
 export function Cart() {
   const [cartItems, setCartItems] = useState([]);
@@ -27,7 +28,7 @@ export function Cart() {
       }
 
       try {
-        const response = await fetch(`http://localhost:3000/api/cart/${cartId}`);
+        const response = await fetch(`${backendUrl}/api/cart/${cartId}`);
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
@@ -68,7 +69,7 @@ export function Cart() {
 
   const handleVoucherSubmit = async () => {
     try {
-      const response = await fetch('http://localhost:3000/api/cart/validate-voucher', {
+      const response = await fetch(`${backendUrl}/api/cart/validate-voucher`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -104,7 +105,7 @@ export function Cart() {
 
     setCartItems(updatedItems);
 
-    fetch('http://localhost:3000/api/cart/update', {
+    fetch(`${backendUrl}/api/cart/update`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -131,7 +132,7 @@ export function Cart() {
 
     const cartItemId = cartItems[index].cart_item_id; // Use cart_item_id
 
-    fetch('http://localhost:3000/api/cart/remove', {
+    fetch(`${backendUrl}/api/cart/remove`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

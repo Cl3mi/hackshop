@@ -2,6 +2,7 @@ import './style.scss';
 import './style2.scss';
 import { useState, useEffect, useRef } from 'react';
 import { ProductDetail } from '../ProductDetail';
+import { backendUrl } from '../../backendurl'
 
 export function ProductGrid() {
     const [selectedProduct, setSelectedProduct] = useState(null);
@@ -14,7 +15,7 @@ export function ProductGrid() {
     const detailRef = useRef(null);
 
     useEffect(() => {
-        fetch(`http://localhost:3000/api/products?sortBy=${sortBy}&sortOrder=${sortOrder}`)
+        fetch(`${backendUrl}/api/products?sortBy=${sortBy}&sortOrder=${sortOrder}`)
             .then(response => response.json())
             .then(data => setProducts(data.products))
             .catch(error => console.error('Error fetching products:', error));
@@ -72,7 +73,7 @@ export function ProductGrid() {
                 return;
             }
 
-            fetch('http://localhost:3000/api/cart/add', {
+            fetch(`${backendUrl}/api/cart/add`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

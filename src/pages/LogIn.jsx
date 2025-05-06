@@ -3,6 +3,7 @@ import './style.scss';
 import { SvgButton } from '../components/SvgButton';
 import { useAuth } from '../components/Header/User/AuthContext';
 import { jwtDecode } from 'jwt-decode';  // Import jwt-decode
+import { backendUrl } from '../backendurl';
 
 export function LogIn() {
   const { user, login: authLogin, logout } = useAuth();
@@ -16,8 +17,6 @@ export function LogIn() {
   const [focusedInput, setFocusedInput] = useState(null);
   const [isLoginValid, setLoginValid] = useState(true);
   const [isSignupValid, setSignupValid] = useState(true);
-
-  const backend_url = 'http://localhost:3000'; // You can move this to an .env or config file
 
   const toggle = () => {
     setLogin((prevState) => !prevState);
@@ -34,7 +33,7 @@ export function LogIn() {
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch('http://localhost:3000/api/login', {
+      const response = await fetch(`${backendUrl}/api/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

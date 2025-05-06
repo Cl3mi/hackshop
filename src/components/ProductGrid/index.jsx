@@ -3,6 +3,7 @@ import './style2.scss';
 import { useState, useEffect, useRef } from 'react';
 import { ProductDetail } from '../ProductDetail';
 import { useAuth } from '../Header/User/AuthContext'
+import { backendUrl } from '../../backendurl';
 
 export function ProductGrid() {
     const { user } = useAuth(); // Access the logged-in user from the context
@@ -43,7 +44,7 @@ export function ProductGrid() {
             if (!cartId && user) {
                 try {
                     // Use the /api/cart/create route to get or create a cart
-                    const response = await fetch('http://localhost:3000/api/cart/create', {
+                    const response = await fetch(`${backendUrl}/api/cart/create`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
@@ -72,7 +73,7 @@ export function ProductGrid() {
 
 
     useEffect(() => {
-        fetch(`http://localhost:3000/api/products?sortBy=${sortBy}&sortOrder=${sortOrder}`)
+        fetch(`${backendUrl}/api/products?sortBy=${sortBy}&sortOrder=${sortOrder}`)
             .then(response => response.json())
             .then(data => setProducts(data.products))
             .catch(error => console.error('Error fetching products:', error));
@@ -144,7 +145,7 @@ export function ProductGrid() {
             }
 
             // Send the request with cartId, productId, quantity, and token
-            fetch('http://localhost:3000/api/cart/add', {
+            fetch(`${backendUrl}/api/cart/add`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
