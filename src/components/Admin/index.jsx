@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../Header/User/AuthContext';
 import Celebrate from '../Buttons/Celebrate';
 import { jwtDecode } from "jwt-decode";
-
+import { backendUrl } from '../../backendurl';
 export function Admin() {
   const { user } = useAuth();
   const [userGroup, setUserGroup] = useState(null);
