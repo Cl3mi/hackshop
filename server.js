@@ -16,17 +16,13 @@ const __dirname = path.dirname(__filename);
 // PostgreSQL connection pool
 const pool = new Pool({
   user: 'postgres',
-  host: '188.245.36.131',
+  host: 'hackshop_db',
   database: 'hackshop',
   password: 'postgres',
   port: 5432,
 });
 
-app.use(cors({
-  origin: '*', // Allow your frontend domain
-  methods: ['GET', 'POST'],
-  allowedHeaders: ['Content-Type', 'Authorization']
-}));
+app.use(cors());
 app.use(express.json());
 
 // Serve static files from the "public" directory
