@@ -5,10 +5,10 @@ In diesem Abschnitt haben Sie die Möglichkeit, die zuvor theoretisch kennengele
 
 Sie können die Schnittstellen eigenständig erkunden oder mit Hilfe dieser praktischen Anleitung ein tieferes Verständnis erlangen.
 
-👉 Starten Sie die Übungen unter: https://example.com
+👉 Starten Sie die Übungen unter: https://hackshop.clxmi.com
 
 
-## Konzept 1: SQL INJECTION - LOGIN-BYPASS
+## Übung 1: SQL INJECTION - LOGIN-BYPASS
 
 ### 1.1 Einführung und Ziele
 
@@ -122,78 +122,6 @@ Nachdem Sie die Übung abgeschlossen haben, denken Sie über folgende Fragen nac
 
 ---
 
-
-## ÜBUNG 2: BROKEN ACCESS CONTROL - PARAMETER TAMPERING
-
-### 2.1 Einführung und Ziele
-
-In dieser Übung werden Sie lernen, wie Parameter Tampering-Angriffe funktionieren, indem Sie HTTP-Anfragen abfangen und manipulieren. Sie werden einen Gutscheinwert in einem Bestellprozess verändern und die Schwachstelle ausnutzen.
-
-**Lernziele:**
-- Verstehen der HTTP-Anfrage/Antwort-Struktur
-- Abfangen und Modifizieren von HTTP-Anfragen mit Burp Suite
-- Identifizieren angreifbarer Parameter
-- Durchführen eines Parameter Tampering-Angriffs
-- Erkennen von Sicherheitslücken in der Implementierung
-
-### 2.2 Schritt-für-Schritt-Anleitung: Gutschein-Manipulation
-
-#### SCHRITT 1: Normalen Bestellprozess durchführen
-
-1. Navigieren Sie zur Startseite der Übungsanwendung und fügen Sie ein Produkt zum Warenkorb hinzu. (Hinweis: Sie müssen dafür eingeloggt sein. Nutzen Sie SQL Injection oder die Zugangsdaten {User: admin, Password: admin})
-
-2. Gehen Sie zum Warenkorb und prüfen Sie, dass das Produkt korrekt hinzugefügt wurde.
-
-3. Geben Sie im Feld "Gutscheincode" den Code `15OFF` ein und klicken Sie auf "Apply".
-
-4. Beobachten Sie, dass ein Rabatt von 15% auf Ihre Bestellung angewendet wurde.
-
-#### SCHRITT 2: Proxy Server und Anfrage abfangen
-
-1. In realistischen Settings würden Sie an dieser Stelle einen Proxyserver aktivieren, um die Abfrage professionell abzufangen. Sollten Sie so eine Software bereits installiert haben, können Sie damit fortfahren. Ansonsten steht Ihnen im Rahmen dieser Übung eine einorm vereinfachte Variante verwenden, um den grundsätzlichen Ablauf zu verstehen. Navigieren Sie dazu auf hackshop.clxmi.com/proxy
-
-2. Aktivieren Sie den Schalter, um die Abfragen der Gutschein-Schnittstelle abzufangen.
-
-3. Gehen Sie zurück zum Browser und führen Sie den Gutscheinprozess erneut durch:
-   - Geben Sie erneut den Gutscheincode `15OFF` ein
-   - Klicken Sie auf "Apply"
-
-4. Die Anfrage sollte nun in Ihrem Proxyserver abgefangen werden und dort sichtbar sein.
-
-#### SCHRITT 3: Analyse und Manipulation der Anfrage
-
-1. Untersuchen Sie die abgefangene POST-Anfrage im Proxyserver. Die Payload der Abfrage sollte (ohne Header) etwa so aussehen:
-
-```
-{"success":true,"discount":"15.00","discountType":"percentage"}
-```
-
-2. Beachten Sie den Parameter `discount=10.00`. Dieser bestimmt den Rabatt in Prozent.
-
-3. Ändern Sie nun den Wert des Parameters auf 100:
-
-```
-{"success":true,"discount":"100.00","discountType":"percentage"}
-```
-
-4. Klicken Sie auf "Forward", um die modifizierte Anfrage an den Server zu senden.
-
-5. Beobachten Sie im Browser, dass der Rabatt nun 100% beträgt, wodurch der gesamte Bestellwert auf 0€ reduziert wurde!
-
-6. Klicken Sie auf "Proceed to checkout" um zum Zahlungsprozess zu gelangen.
-
-#### SCHRITT 4: Verstehen der Sicherheitslücke
-
-Der Angriff funktioniert, weil die Anwendung einen kritischen Designfehler aufweist:
-
-1. Der Rabattwert wird vom Client gesendet, anstatt serverseitig basierend auf dem Gutscheincode ermittelt zu werden.
-
-2. Der Server vertraut dem `discount`-Parameter blind, ohne zu überprüfen, ob dieser zum angegebenen Gutscheincode passt.
-
-3. Es gibt keine serverseitige Validierung, die extreme Werte (wie 100%) verhindert.
-
-
----
 
 
 ## ÜBUNG 3: STORED CROSS-SITE SCRIPTING (XSS)
