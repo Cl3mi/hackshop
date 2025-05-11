@@ -234,7 +234,7 @@ if (!validateRole(userRole)) {
 
 
 
-## MODUL 3: STORED CROSS-SITE SCRIPTING (XSS)
+## MODUL 2: STORED CROSS-SITE SCRIPTING (XSS)
 
 ### 3.1 Bedrohungslage und Relevanz
 
