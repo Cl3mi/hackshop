@@ -88,13 +88,7 @@ docker compose up --build
 - Frontend: http://localhost
 - API: http://localhost:3000
 
-The frontend defaults to the hosted API. For a fully local setup, point it at your own backend at build time (see [`src/backendurl.jsx`](src/backendurl.jsx)):
-
-```bash
-VITE_BACKEND_URL=http://localhost:3000 docker compose up --build   # or: VITE_BACKEND_URL=... npm run dev
-```
-
-> Note: `Dockerfile.frontend` runs `npm run build` without that variable. To use it with Docker, add `ARG VITE_BACKEND_URL` / `ENV VITE_BACKEND_URL=$VITE_BACKEND_URL` before the build step and pass it as a build arg.
+The frontend defaults to the hosted API. To use your own backend, copy [`.env.example`](.env.example) to `.env` (it sets `VITE_BACKEND_URL=http://localhost:3000`) before `docker compose up --build`. The value is baked in at build time, so rebuild after changing it. The same variable works for `npm run dev`.
 
 For development without Docker: `npm install && npm run dev` (frontend), `node server.js` (API, needs a reachable PostgreSQL, see the pool settings in `server.js`).
 

@@ -36,6 +36,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.frontend
+      args:
+        VITE_BACKEND_URL: ${VITE_BACKEND_URL:-}
     ports:
         - "5080:80"
     depends_on:
