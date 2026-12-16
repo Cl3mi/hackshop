@@ -99,6 +99,7 @@ src/            React frontend (shop, login, cart, checkout, study pages)
 server.js       Express API (intentionally vulnerable endpoints)
 init.sql        Database schema and seed data
 public/         Theory and exercise material shown to study participants
+scripts/        Helper scripts (jwt-inspect.sh decodes a JWT for the access-control exercise)
 docs/images/    Screenshots and figures used in this README
 ```
 
