@@ -2,7 +2,6 @@ import { useState } from 'react';
 import './style.scss';
 import { SvgButton } from '../components/SvgButton';
 import { useAuth } from '../components/Header/User/AuthContext';
-import { jwtDecode } from 'jwt-decode';  // Import jwt-decode
 import { backendUrl } from '../backendurl';
 
 export function LogIn() {
@@ -46,14 +45,7 @@ export function LogIn() {
       if (response.ok) {
         console.log('Login successful:', data);
 
-        // Decode the token
-        const decodedToken = jwtDecode(data.token);
-        console.log('Decoded token:', decodedToken);
-
-        // Now pass the decoded data (e.g., username, group) to the authLogin function
-        //authLogin(decodedToken); // You can store username, group, etc., from the decoded token
-
-        login({ username: data.user.username, group: data.user.groups });
+        authLogin({ username: data.user.username, group: data.user.groups });
         console.log(data.user.username);
         window.location.href = '/'; // Or use navigate() if using React Router
       } else {

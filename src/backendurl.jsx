@@ -1,5 +1,5 @@
 const getBackendUrl = () => {
-      return 'http://api.clxmi.com';
+      return import.meta.env.VITE_BACKEND_URL || 'http://api.clxmi.com';
   };
   
   // Export the backend URL
